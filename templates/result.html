@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Study Matcher</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 500px; margin: 60px auto; padding: 0 20px; }
+        .match-card { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 20px; margin-top: 20px; }
+        .no-match { background: #fef9c3; border: 1px solid #fde047; border-radius: 10px; padding: 20px; margin-top: 20px; }
+        #chat-box { border: 1px solid #ddd; border-radius: 10px; height: 300px; overflow-y: auto; padding: 15px; margin-top: 20px; background: #f9fafb; }
+        .message { margin: 8px 0; }
+        .message span { font-weight: bold; color: #4f46e5; }
+        .message.system { color: #888; font-style: italic; }
+        #chat-input { display: flex; gap: 8px; margin-top: 10px; }
+        #chat-input input { flex: 1; padding: 10px; border: 1px solid #ddd; border-radius: 6px; }
+        button { padding: 10px 20px; background: #4f46e5; color: white; border: none; border-radius: 6px; cursor: pointer; }
+        button:hover { background: #4338ca; }
+        h1 { color: #4f46e5; }
+        a { color: #4f46e5; }
+    </style>
+</head>
+<body>
+    <h1>Study Matcher 🎓</h1>
+    <p>Hi <strong>{{ user.name }}</strong>! You need help with <strong>{{ user.need_help }}</strong> and can help with <strong>{{ user.can_help }}</strong>.</p>
+
+    {% if match %}
+    <div class="match-card">
+        <h2>✅ Match Found!</h2>
+        <p>Your study partner is <strong>{{ match.name }}</strong></p>
+        <p>They can help you with <strong>{{ match.can_help }}</strong></p>
+        <p>You can help them with <strong>{{ match.need_help }}</strong></p>
+    </div>
+
+    <h2 style="margin-top:30px">💬 Chat with {{ match.name }}</h2>
+    <div id="chat-box"></div>
+    <div id="chat-input">
+        <input type="text" id="msg-input" placeholder="Type a message..." />
+        <button onclick="sendMessage()">Send</button>
+    </div>
+
+    <script src="https://cdn.socket.io/4.6.0/socket.io.min.js"></script>
+    <script>
+        const socket = io();
+        const name = "{{ user.name }}";
+        const room = "{{ room }}";
+
+        socket.emit('join', { name: name, room: room });
+
+        socket.on('message', function(data) {
+            const box = document.getElementById('chat-box');
+            const div = document.createElement('div');
+            if (data.user === 'System') {
+                div.className = 'message system';
+                div.textContent = data.text;
+            } else {
+                div.className = 'message';
+                div.innerHTML = `<span>${data.user}:</span> ${data.text}`;
+            }
+            box.appendChild(div);
+            box.scrollTop = box.scrollHeight;
+        });
+
+        function sendMessage() {
+            const input = document.getElementById('msg-input');
+            const text = input.value.trim();
+            if (text === '') return;
+            socket.emit('send_message', { name: name, room: room, text: text });
+            input.value = '';
+        }
+
+        document.getElementById('msg-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') sendMessage();
+        });
+    </script>
+
+    {% else %}
+    <div class="no-match">
+        <h2>⏳ No match yet</h2>
+        <p>You're registered! Share this app with a classmate and ask them to sign up too.</p>
+    </div>
+    {% endif %}
+
+    <br>
+    <a href="/">← Register another person</a>
+</body>
+</html>
