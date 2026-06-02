@@ -1,0 +1,21 @@
+# Database
+database.db
+
+# Ngrok config (contains auth token)
+ngrok.yml
+
+# Expo generated
+.expo/
+study-matcher-app/node_modules/
+study-matcher-app/.expo/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+venv/
+.env
+
+# OS
+.DS_Store
+Thumbs.db
